@@ -82,6 +82,7 @@ $("listing-form").addEventListener("submit", async event => {
   event.preventDefault();
   hideSteps();
   const pending = Object.fromEntries(FIELDS.filter(field => formValue(field) !== page.listing[field]).map(field => [field, formValue(field)]));
+  $("form-message").textContent = "";
   let done = Object.keys(pending).length ? page.setListing(pending) : { ok: true };
   if (done.ok) done = await page.check();
   $("form-message").textContent = done.ok ? "" : done.reason;
@@ -122,6 +123,7 @@ function drawResult() {
   $("score").textContent = evaluation.score;
   $("verdict").textContent = lacksEvidence(evaluation) ? `${evaluation.verdict}: not enough evidence` : evaluation.verdict;
   $("verdict-reason").textContent = verdictReason(evaluation);
+  $("asked").replaceChildren(...page.asked.map(({ site, answer }) => make("li", {}, make("strong", { text: site }), ` ${answer}.`)));
   $("factors").replaceChildren(...Object.entries(evaluation.factors).map(([name, factor]) => make("tr", { "data-status": factor.status },
     make("th", { scope: "row", text: FACTOR_NAMES[name] }),
     make("td", {}, make("span", { class: "status", text: STATUS_NAMES[factor.status] }), ` ${factor.detail}`),
@@ -187,9 +189,10 @@ function drawHold() {
   });
   if (hold.state === "authorized") {
     const swap = make("button", { type: "button", class: "demo-control", text: "Demo: landlord changes the account" });
-    swap.addEventListener("click", () => {
-      page.swapDemoAccount();
-      holdMessage = "The landlord's site now declares another account. Check for changes, or try to release the deposit.";
+    swap.addEventListener("click", async () => {
+      swap.disabled = true;
+      const done = await page.swapDemoAccount();
+      holdMessage = done.ok ? "The landlord's site now declares another account. Check for changes, or try to release the deposit." : done.reason;
       drawHold();
     });
     buttons.push(swap);

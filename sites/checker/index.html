@@ -57,6 +57,7 @@
       <input id="photo-files" type="file" accept="image/*" multiple>
       <div id="photo-list" class="photo-list"></div>
       <p class="hint">Photos are compared in your browser and never uploaded.</p>
+      <p class="hint">Checking sends the address, and nothing else, to the registry and the landlord's site. You are asked first.</p>
       <button type="submit" class="primary">Check this rental</button>
       <p id="form-message" class="message" role="alert"></p>
     </form>
@@ -99,6 +100,7 @@
         <p id="hold-message" class="message" role="alert"></p>
       </div>
       <h3>The evidence</h3>
+      <ul id="asked" class="asked"></ul>
       <table class="factors">
         <thead><tr><th scope="col">What was checked</th><th scope="col">Finding</th><th scope="col">Points</th></tr></thead>
         <tbody id="factors"></tbody>
@@ -116,7 +118,7 @@
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask about this rental</h2>
   <p>The assistant can fill in a listing from text you paste, run the check and explain the evidence. It cannot change a score or release a deposit.</p>
-  <p class="assistant-note">Your messages and the listing on this page go to the AI provider you choose in the settings below. Your private notes do not.</p>
+  <p class="assistant-note">Your messages and the listing on this page go to the AI provider you choose in the settings below. Your private notes do not. It can also ask the registry's and the landlord's assistants a question, after you agree each time.</p>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
   <div id="agent-app">
     <div data-ns-slot="header"></div>

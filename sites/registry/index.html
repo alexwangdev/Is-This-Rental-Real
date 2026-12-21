@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo City Property Registry</title>
+<meta name="description" content="A made-up public record of rental properties, for the Is This Rental Real? demo.">
+<link rel="icon" href="img/icon.svg">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<p class="demo-band">Demo registry. Demo City and every record in it are made up.</p>
+<header>
+  <h1>Demo City Property Registry</h1>
+  <p>Who owns a rental, whether it is licensed, and what has been reported about it.</p>
+</header>
+<main>
+  <section aria-labelledby="lookup-heading">
+    <h2 id="lookup-heading">Look up an address</h2>
+    <form id="lookup" novalidate>
+      <label for="address">Full address, with unit and city</label>
+      <div class="row"><input id="address" type="text" maxlength="200" autocomplete="off"><button type="submit">Look up</button></div>
+    </form>
+    <p id="message" role="status"></p>
+    <table id="record" hidden><caption>Registry record</caption><tbody id="record-rows"></tbody></table>
+  </section>
+  <aside>
+    <h2>Addresses on record</h2>
+    <ul id="examples"></ul>
+    <h2>Median rents</h2>
+    <table><tbody id="rent-rows"></tbody></table>
+  </aside>
+</main>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the registry</h2>
+  <p>The assistant looks up addresses and usual rents. Records here are read-only.</p>
+  <p class="assistant-note">Your messages and what the assistant looks up here go to the AI provider you choose in the settings below.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</body>
+</html>

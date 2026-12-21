@@ -6,9 +6,10 @@ import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
-import { DemoPartners } from "../js/demo-partners.js";
 import { App, CheckerPage } from "../js/page.js";
+import { folderOf, PARTNERS } from "../js/partners.js";
 import { readDemoListing } from "./checker.test.mjs";
+import { LocalPartners } from "./local_partners.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 
 const NETWORK = "is_this_rental_real";
@@ -16,7 +17,7 @@ const BASE = "http://localhost:8080";
 const CALL_BUDGET = 16000;
 
 // Swap in a reader that needs no browser before the actions module takes hold of the page.
-App.page = new CheckerPage({ partners: new DemoPartners(), readListing: readDemoListing });
+App.page = new CheckerPage({ partners: new LocalPartners(), readListing: readDemoListing, askConsent: async () => "allow" });
 globalThis.document = { URL: `${BASE}/` };
 const { registerActions } = await import("../site-actions.js");
 const { AssistantMount } = await import("../site.js");
@@ -65,6 +66,15 @@ test("the assistant fills in, checks, and gets the arbiter's verdict", async () 
   assert.match(receipt, /"score":21/);
 });
 
+test("the page, the network and the manifest name the same partner sites", () => {
+  const networks = Object.values(PARTNERS).map(partner => partner.network);
+  const front = config.tools.find(tool => tool.name === "rental_checker");
+  assert.deepEqual(front.tools.filter(tool => /^https?:/.test(tool)), networks);
+  assert.deepEqual(Object.keys(config.link_labels), networks);
+  assert.deepEqual(manifest.allowed_peers, Object.values(PARTNERS).map(partner => new URL(folderOf(partner)).origin));
+  assert.equal(manifest.peer_policy.mode, "closed");
+});
+
 test("each model call stays within the size budget", async () => {
   for (const agent of ["rental_checker", "deposit_guard"]) {
     const { model, done } = run(agent, [{ text: "Hi." }], async () => true);
@@ -101,7 +111,7 @@ test("the dialog shows the exact terms, and refuses a stale page before asking",
 });
 
 test("published files hold no private key or leftover template text", async () => {
-  for (const name of ["js/demo-records.js", "site.js", "index.html", `${NETWORK}.network.json`, "agent-manifest.json"]) {
+  for (const name of ["../landlord/js/declarations.js", "../registry/js/records.js", "site.js", "index.html", `${NETWORK}.network.json`, "agent-manifest.json"]) {
     const text = await readFile(new URL(`../${name}`, import.meta.url), "utf8");
     assert.doesNotMatch(text, /"d":\s*"|PRIVATE KEY|TODO|HASH_/, name);
   }

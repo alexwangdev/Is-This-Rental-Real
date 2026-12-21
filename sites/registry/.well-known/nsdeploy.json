@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "property_registry",
+      "front_man": "registry_clerk",
+      "aliases": [
+        "property_registry",
+        "registry_clerk"
+      ],
+      "url": "property_registry"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

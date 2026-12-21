@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Court Rentals</title>
+<meta name="description" content="A made-up landlord's own site, for the Is This Rental Real? demo.">
+<link rel="icon" href="img/icon.svg">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<p class="demo-band">Demo landlord. This home, this person and this account are made up.</p>
+<header>
+  <h1>A one-bedroom at 42 Maple Court</h1>
+  <p>Rented out by its owner, Elena Novak. See it on a Tuesday evening or a Saturday, in person or by live video, before you pay anything.</p>
+</header>
+<main>
+  <div class="photos"><img src="img/maple-bedroom.svg" alt="Illustration of a bedroom"><img src="img/maple-kitchen.svg" alt="Illustration of a kitchen"></div>
+  <section aria-labelledby="declaration-heading">
+    <h2 id="declaration-heading">Signed declaration</h2>
+    <p>Other sites can read this statement and check its signature. If any line changes, the signature changes too.</p>
+    <dl id="declaration"></dl>
+  </section>
+  <section class="demo-control" aria-labelledby="demo-heading">
+    <h2 id="demo-heading">Demo control</h2>
+    <p id="swap-status" role="status"></p>
+    <button id="swap" type="button">Change the receiving account</button>
+    <p>This changes only this tab. To see a deposit hold react, run “The swap” on the checker, which makes the same change there.</p>
+  </section>
+</main>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask about this home</h2>
+  <p>The assistant answers questions about the lease, viewings and the signed declaration. It cannot take a booking or a payment.</p>
+  <p class="assistant-note">Your messages and what the assistant looks up here go to the AI provider you choose in the settings below.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</body>
+</html>

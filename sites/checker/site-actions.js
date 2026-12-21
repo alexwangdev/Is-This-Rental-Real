@@ -48,7 +48,7 @@ const ACTIONS = [
   },
   {
     name: "run_check",
-    description: "Run the check on the listing in the form. Fixed rules give the score and verdict. Call it when the visitor asks for a check, after the listing is filled in. Needs an address. Returns the evidence for each factor.",
+    description: "Run the check on the listing in the form. Fixed rules give the score and verdict. Call it when the visitor asks for a check, after the listing is filled in. Needs an address. The page asks the visitor before it sends the address to the registry and the landlord's site; ok false says they declined. Returns the evidence for each factor.",
     effect: "write",
     inputSchema: NO_INPUT,
     execute: withState(() => page.check()),

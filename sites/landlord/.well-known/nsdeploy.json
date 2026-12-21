@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "maple_court_rentals",
+      "front_man": "landlord_agent",
+      "aliases": [
+        "maple_court_rentals",
+        "landlord_agent"
+      ],
+      "url": "maple_court_rentals"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

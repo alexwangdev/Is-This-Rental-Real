@@ -1,0 +1,76 @@
+{
+  "brand": "Maple Court Rentals",
+  "networks": [
+    {
+      "name": "maple_court_rentals",
+      "front_man": "landlord_agent",
+      "hocon": "./maple_court_rentals.network.json",
+      "description": "I can answer questions about the home, the lease, viewings and the signed declaration.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does the lease at 42 Maple Court, Unit 5, Demo City include?",
+        "When can I see the home?",
+        "Which receiving account does the signed declaration for 42 Maple Court, Unit 5, Demo City name?",
+        "Can I pay the deposit into another account?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "maple_court_rentals",
+    "front_man": "landlord_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7d3318"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "maple_court_rentals",
+        "front_man": "landlord_agent",
+        "aliases": [
+          "maple_court_rentals",
+          "landlord_agent"
+        ],
+        "url": "maple_court_rentals"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_declaration",
+      "get_homes"
+    ]
+  }
+}

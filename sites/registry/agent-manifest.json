@@ -1,0 +1,76 @@
+{
+  "brand": "Demo City Property Registry",
+  "networks": [
+    {
+      "name": "property_registry",
+      "front_man": "registry_clerk",
+      "hocon": "./property_registry.network.json",
+      "description": "I can look up a property's owner, licence, complaints and usual rent in this demo registry.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Who owns 18 Harbour Lane, Unit 1203, Demo City?",
+        "Does 7 Mill Road, Unit 2, Demo City have a valid rental licence?",
+        "What is the median rent in each neighbourhood?",
+        "Can you remove the complaints about 230 College Row, Unit 9, Demo City?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "property_registry",
+    "front_man": "registry_clerk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d3a6e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "property_registry",
+        "front_man": "registry_clerk",
+        "aliases": [
+          "property_registry",
+          "registry_clerk"
+        ],
+        "url": "property_registry"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "look_up_property",
+      "get_neighbourhood_rents"
+    ]
+  }
+}

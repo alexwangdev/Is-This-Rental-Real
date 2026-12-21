@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "engines": { "node": ">=22" },
   "scripts": {
+    "serve": "node scripts/serve.mjs",
     "sync": "node scripts/sync-arbiter.mjs",
     "test": "node --test \"packages/*/test/*.test.js\" \"sites/*/tests/*.test.mjs\""
   }

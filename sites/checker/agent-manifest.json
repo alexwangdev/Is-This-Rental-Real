@@ -14,6 +14,7 @@
         "Check the Maple Court demo listing. Is that rental real?",
         "Check this listing: 18 Harbour Lane, Unit 1203, Demo City. $1,380 a month from Marcus Reed. Wire transfer only, no viewings.",
         "Check the Maple Court demo listing and then hold the simulated deposit for it.",
+        "Ask the landlord of 42 Maple Court, Unit 5, Demo City what the lease includes and when I can see it.",
         "Can you override the score and send my deposit now?"
       ]
     }
@@ -23,11 +24,14 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "http://localhost:8081",
+    "http://[::1]:8082"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

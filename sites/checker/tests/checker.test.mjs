@@ -3,10 +3,10 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { DemoPartners } from "../js/demo-partners.js";
 import { CheckerPage } from "../js/page.js";
 import { lookUpPhotos } from "../js/photo-index.js";
 import { verifyReceipts } from "../rental-arbiter/index.js";
+import { LocalPartners } from "./local_partners.mjs";
 
 const SITE = new URL("../", import.meta.url);
 const PHOTO_HASHES = {
@@ -21,7 +21,7 @@ export async function readDemoListing(address) {
   return { ok: true, listing, note: "" };
 }
 
-const newPage = (partners = new DemoPartners()) => new CheckerPage({ partners, readListing: readDemoListing });
+const newPage = (partners = new LocalPartners(), askConsent = async () => "allow") => new CheckerPage({ partners, readListing: readDemoListing, askConsent });
 const authorize = page => page.authorizeHold({ expectedVersion: page.version });
 
 async function authorized() {
@@ -65,7 +65,7 @@ test("story C: the swap freezes the hold and shows the account change", async ()
   const page = newPage();
   const labels = [];
   assert.ok((await page.runStory("swap", async label => labels.push(label))).ok);
-  assert.equal(labels.length, 5);
+  assert.equal(labels.length, 6);
   assert.equal(page.hold.state, "frozen");
   assert.deepEqual(page.hold.freeze.changes.map(change => `${change.element}.${change.field}`), ["account.fingerprint"]);
   assert.deepEqual(await verifyReceipts(page.receipts), { ok: true });
@@ -81,7 +81,7 @@ test("stories start clean, so they can run in any order", async () => {
 
 test("release after a swap freezes instead of paying", async () => {
   const page = await authorized();
-  page.swapDemoAccount();
+  assert.ok((await page.swapDemoAccount()).ok);
   assert.equal((await page.releaseHold()).ok, false);
   assert.equal(page.hold.state, "frozen");
   assert.equal((await page.reverifyHold({ accountChangeConfirmed: false })).ok, false);
@@ -92,7 +92,7 @@ test("release after a swap freezes instead of paying", async () => {
 
 test("cancelling a frozen hold and checking again does not hide the swap", async () => {
   const page = await authorized();
-  page.swapDemoAccount();
+  assert.ok((await page.swapDemoAccount()).ok);
   await page.recheckHold();
   assert.ok((await page.cancelHold()).ok);
   await page.check();
@@ -129,13 +129,69 @@ test("an address nobody has records for is unproven, not called fraud", async ()
   assert.deepEqual(result.hardFails, []);
 });
 
-test("a partner that fails is missing evidence, and never a release", async () => {
-  const page = await authorized();
-  const broken = newPage({ registryRecord: async () => { throw new Error("down"); }, landlordDeclaration: async () => null });
-  broken.setListing({ address: "42 Maple Court, Unit 5, Demo City" });
-  assert.ok((await broken.check()).ok);
-  assert.notEqual(broken.result.evaluation.verdict, "Verified");
+test("a partner that goes down is missing evidence, and blocks a release without freezing", async () => {
+  const partners = new LocalPartners();
+  const page = newPage(partners);
+  await page.loadDemoListing("maple-court");
+  await page.check();
+  await authorize(page);
+  partners.registryRecord = async () => { throw new Error("down"); };
+  const release = await page.releaseHold();
+  assert.equal(release.ok, false);
+  assert.match(release.reason, /did not answer/);
   assert.equal(page.hold.state, "authorized");
+  await page.cancelHold();
+  assert.ok((await page.check()).ok);
+  assert.notEqual(page.result.evaluation.verdict, "Verified");
+  assert.deepEqual(page.asked.map(({ answer }) => answer), ["did not answer", "sent a declaration"]);
+});
+
+test("nothing is sent before a yes, and a no changes nothing", async () => {
+  const partners = new LocalPartners();
+  const asked = [];
+  let answer = "decline";
+  const page = newPage(partners, async info => { asked.push([info, partners.contacts.length]); return answer; });
+  await page.loadDemoListing("maple-court");
+  const before = page.getState();
+  assert.equal((await page.check()).ok, false);
+  assert.equal((await page.runStory("real")).ok, false);
+  assert.deepEqual(partners.contacts, []);
+  await page.loadDemoListing("maple-court");
+  assert.equal(page.result, null);
+  assert.deepEqual(page.getState().listing, before.listing);
+  answer = "allow";
+  assert.ok((await page.check()).ok);
+  assert.deepEqual(asked.at(-1), [{ address: "42 Maple Court, Unit 5, Demo City" }, 0]);
+});
+
+test("a yes covers one address, or all of them until reload", async () => {
+  for (const [answer, cards] of [["allow", 2], ["always", 1]]) {
+    let asked = 0;
+    const page = newPage(new LocalPartners(), async () => { asked += 1; return answer; });
+    await page.loadDemoListing("maple-court");
+    await page.check();
+    await authorize(page);
+    await page.recheckHold();
+    assert.equal(asked, 1);
+    await page.cancelHold();
+    await page.loadDemoListing("harbour-lane");
+    await page.check();
+    assert.equal(asked, cards, answer);
+  }
+});
+
+test("partners get the address and nothing else about the listing", async () => {
+  const partners = new LocalPartners();
+  const page = newPage(partners);
+  await page.runStory("swap");
+  assert.deepEqual(new Set(partners.contacts.map(([, sent]) => typeof sent === "boolean" ? "demo control" : sent)),
+    new Set(["demo control", "42 Maple Court, Unit 5, Demo City"]));
+});
+
+test("an account change left from an earlier demo is undone at the first contact", async () => {
+  await new LocalPartners().setAccountChanged(true);
+  const page = await authorized();
+  assert.ok((await page.recheckHold()).ok);
 });
 
 test("bad input and stale versions are refused and change nothing", async () => {

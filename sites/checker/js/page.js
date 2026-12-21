@@ -4,8 +4,10 @@
 import {
   authorize, cancel, openHold, recheck, release, reverify, verdictReceipt, VERDICTS,
 } from "../rental-arbiter/index.js";
-import { DemoPartners } from "./demo-partners.js";
+import { askConsent } from "./consent.js";
 import { readListing } from "./listing-reader.js";
+import { LivePartners } from "./live-partners.js";
+import { folderOf, PARTNERS } from "./partners.js";
 import { lookUpPhotos } from "./photo-index.js";
 
 export const DEMO_LISTINGS = {
@@ -35,7 +37,10 @@ const REFUSALS = {
 export class CheckerPage {
   #partners;
   #readListing;
+  #askConsent;
   #now;
+  #allowed = { always: false, address: null };
+  #contacted = false;
   #listeners = [];
   #busy = false;
   #verifiedAccounts = new Map();
@@ -45,11 +50,13 @@ export class CheckerPage {
   result = null;
   hold = null;
   receipts = [];
+  asked = [];
   version = 0;
 
-  constructor({ partners, readListing: read, now = () => new Date().toISOString() }) {
+  constructor({ partners, readListing: read, askConsent: ask, now = () => new Date().toISOString() }) {
     this.#partners = partners;
     this.#readListing = read;
+    this.#askConsent = ask;
     this.#now = now;
   }
 
@@ -110,6 +117,7 @@ export class CheckerPage {
     this.result = null;
     this.hold = null;
     this.receipts = [];
+    this.asked = [];
     this.#evidence = null;
   }
 
@@ -135,13 +143,41 @@ export class CheckerPage {
     return this.importListing(DEMO_LISTINGS[id].url);
   }
 
+  /**
+   * Ask before contacting the partner sites. A yes covers this address, so a hold can be
+   * checked again without asking, or every address until the page is reloaded.
+   */
+  async #consent() {
+    const address = this.listing.address.trim();
+    if (this.#allowed.always || this.#allowed.address === address) return { ok: true };
+    const answer = await this.#askConsent({ address });
+    if (answer !== "allow" && answer !== "always") return { ok: false, reason: "You chose not to contact the other sites, so nothing was sent or checked." };
+    this.#allowed = { always: answer === "always", address };
+    if (!this.#contacted) {
+      this.#contacted = true;
+      await this.#resetLandlord();
+    }
+    return { ok: true };
+  }
+
+  /** Undo an account change left over from an earlier demo. If it fails, the check shows it. */
+  #resetLandlord() {
+    return this.#partners.setAccountChanged(false).catch(() => {});
+  }
+
+  /** Only call this after #consent() said yes. */
   async #gather() {
-    const { address, landlordName, payToName, rentMonthly, text, photos } = this.listing;
-    const reach = lookup => lookup.catch(() => null);
-    const [registry, declaration] = await Promise.all([
-      reach(this.#partners.registryRecord(address)),
-      reach(this.#partners.landlordDeclaration(address)),
+    const { landlordName, payToName, rentMonthly, text, photos } = this.listing;
+    const address = this.listing.address.trim();
+    const ask = (partner, found, missing, lookup) => lookup.then(
+      value => ({ value, answer: { site: partner.name, answer: value ? found : missing } }),
+      () => ({ value: null, answer: { site: partner.name, answer: "did not answer" } }),
+    );
+    const [{ value: registry, answer: first }, { value: declaration, answer: second }] = await Promise.all([
+      ask(PARTNERS.registry, "sent its record", "has no record of this address", this.#partners.registryRecord(address)),
+      ask(PARTNERS.landlord, "sent a declaration", "does not rent out this address", this.#partners.landlordDeclaration(address)),
     ]);
+    this.asked = [first, second];
     return {
       listing: { address, landlordName, rentMonthly, text, payTo: { holderName: payToName } },
       registry,
@@ -158,6 +194,8 @@ export class CheckerPage {
 
   async #check(accountChangeConfirmed) {
     if (!this.listing.address.trim()) return { ok: false, field: "address", reason: "Enter the rental's address first." };
+    const allowed = await this.#consent();
+    if (!allowed.ok) return allowed;
     const at = this.#now();
     const evidence = await this.#gather();
     const known = this.#verifiedAccounts.get(evidence.registry?.property.address);
@@ -184,6 +222,8 @@ export class CheckerPage {
   async #step(work) {
     if (!this.hold) return { ok: false, reason: "There is no deposit hold. Only a Verified rental can have one." };
     return this.#exclusive(async () => {
+      const allowed = await this.#consent();
+      if (!allowed.ok) return allowed;
       const evidence = await this.#gather();
       this.#evidence = evidence;
       return this.#keep(await work(evidence, { at: this.#now() }));
@@ -229,21 +269,38 @@ export class CheckerPage {
   }
 
   /** Demo control: the landlord's site starts declaring another account. */
-  swapDemoAccount() {
-    this.#partners.swapAccount();
+  async swapDemoAccount() {
+    return this.#exclusive(async () => {
+      const allowed = await this.#consent();
+      if (!allowed.ok) return allowed;
+      try {
+        await this.#partners.setAccountChanged(true);
+        return { ok: true };
+      } catch {
+        return { ok: false, reason: "The landlord's demo site did not make the change. Your browser may block storage for sites inside other sites." };
+      }
+    });
+  }
+
+  #startStory() {
+    return this.#exclusive(async () => {
+      const allowed = await this.#consent();
+      if (allowed.ok) await this.#resetLandlord();
+      return allowed;
+    });
   }
 
   /** Run one demo story from a clean start, telling the caller about each step. */
   async runStory(id, onStep = async () => {}) {
     if (this.#busy) return { ok: false, reason: "A check is running. Wait for it to finish." };
     const story = STORIES[id];
-    this.#partners.reset();
     this.#verifiedAccounts.clear();
     this.#clearResult();
     this.listing = { ...EMPTY };
     this.#changed();
     const steps = [
       ["Reading the listing", () => this.loadDemoListing(story.listing)],
+      ["Asking you before contacting the registry and the landlord", () => this.#startStory()],
       ["Checking the registry, the landlord and the photo index", () => this.check()],
       story.authorize && ["You authorize a simulated deposit hold on exactly these terms", () => this.authorizeHold({ expectedVersion: this.version })],
       story.swap && ["The landlord's site now declares a different receiving account", () => this.swapDemoAccount()],
@@ -265,10 +322,12 @@ export class CheckerPage {
     return {
       version: this.version,
       dataNotice: "Registry, landlord and photo records are made-up demo data. Deposits are simulated.",
+      partners: Object.values(PARTNERS).map(partner => ({ name: partner.name, page: folderOf(partner) })),
       demoListings: Object.entries(DEMO_LISTINGS).map(([id, { title }]) => ({ id, title })),
       listing: { ...listing, photoCount: photos.length },
       result: evaluation ? {
         checkedAt: this.result.checkedAt,
+        asked: this.asked,
         score: evaluation.score,
         verdict: evaluation.verdict,
         lacksEvidence: lacksEvidence(evaluation),
@@ -295,5 +354,5 @@ export function lacksEvidence(evaluation) {
 }
 
 export class App {
-  static page = new CheckerPage({ partners: new DemoPartners(), readListing });
+  static page = new CheckerPage({ partners: new LivePartners(), readListing, askConsent });
 }
