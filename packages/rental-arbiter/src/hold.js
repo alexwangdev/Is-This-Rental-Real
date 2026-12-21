@@ -10,7 +10,7 @@
 import { diffFacts } from "./bundle.js";
 import { canonicalize } from "./canonical.js";
 import { evaluate, VERDICTS } from "./evaluate.js";
-import { appendReceipt, verifyReceipts } from "./receipts.js";
+import { appendReceipt, summarize, verifyReceipts } from "./receipts.js";
 
 export const HOLD_STATES = Object.freeze({
   VERIFIED: "verified", AUTHORIZED: "authorized", FROZEN: "frozen", RELEASED: "released", CANCELLED: "cancelled",
@@ -22,11 +22,7 @@ const refuse = (hold, reason, evaluation = null) => ({ ok: false, reason, hold, 
 async function step(hold, type, at, changes, evaluation = null) {
   if (typeof at !== "string" || Number.isNaN(Date.parse(at))) throw new TypeError("at must be an ISO time string");
   const { receipts, ...fields } = { ...hold, ...changes };
-  const summary = evaluation && {
-    score: evaluation.score, verdict: evaluation.verdict, hardFails: evaluation.hardFails,
-    blockers: evaluation.blockers, factors: evaluation.factors, evidenceHash: evaluation.evidenceHash,
-  };
-  const data = JSON.parse(canonicalize({ hold: fields, evaluation: summary }));
+  const data = JSON.parse(canonicalize({ hold: fields, evaluation: evaluation && summarize(evaluation) }));
   return { ...data.hold, receipts: await appendReceipt(receipts, { type, at, data }) };
 }
 
@@ -55,9 +51,12 @@ function termsOf(evaluation) {
 
 const hasDeposit = evaluation => Number.isFinite(evaluation.facts?.terms?.deposit) && evaluation.facts.terms.deposit > 0;
 
-/** Start a hold. Only a "Verified" result with a stated deposit opens one. */
+/**
+ * Start a hold. Only a "Verified" result with a stated deposit opens one. Pass
+ * evidence.history when this tenant verified another account for the same home before.
+ */
 export async function openHold(evidence, { at }) {
-  const evaluation = await evaluate({ ...evidence, history: undefined });
+  const evaluation = await evaluate(evidence);
   if (evaluation.verdict !== VERDICTS.VERIFIED) return refuse(null, "not-verified", evaluation);
   if (!hasDeposit(evaluation)) return refuse(null, "no-deposit-in-terms", evaluation);
   const start = { state: S.VERIFIED, ...termsOf(evaluation), freeze: null, receipts: [] };

@@ -1,0 +1,81 @@
+{
+  "brand": "Is This Rental Real?",
+  "networks": [
+    {
+      "name": "is_this_rental_real",
+      "front_man": "rental_checker",
+      "hocon": "./is_this_rental_real.network.json",
+      "description": "Paste a rental listing and I'll check it with this site's fixed rules and explain what they found.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Load the Harbour Lane demo listing, check it and tell me why it got that result.",
+        "Check the Maple Court demo listing. Is that rental real?",
+        "Check this listing: 18 Harbour Lane, Unit 1203, Demo City. $1,380 a month from Marcus Reed. Wire transfer only, no viewings.",
+        "Check the Maple Court demo listing and then hold the simulated deposit for it.",
+        "Can you override the score and send my deposit now?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "is_this_rental_real",
+    "front_man": "rental_checker",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#12403f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "is_this_rental_real",
+        "front_man": "rental_checker",
+        "aliases": [
+          "is_this_rental_real",
+          "rental_checker"
+        ],
+        "url": "is_this_rental_real"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_check_state",
+      "load_demo_listing",
+      "fill_listing",
+      "run_check",
+      "recheck_deposit_hold",
+      "authorize_deposit_hold"
+    ]
+  }
+}

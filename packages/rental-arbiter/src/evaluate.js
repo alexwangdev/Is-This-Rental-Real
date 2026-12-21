@@ -75,7 +75,7 @@ async function rateOwnership({ listing, declared, publicKey, property }) {
 function rateAccount({ listing, declared, property, history }) {
   const payTo = listing.payTo ?? {};
   if (isText(payTo.holderName) && authorizedNames(property).length > 0 && !isAuthorized(payTo.holderName, property)) {
-    return nameMismatch("pay-to-name-mismatch", "The account holder you were given,", payTo.holderName, property);
+    return nameMismatch("pay-to-name-mismatch", "The account holder", payTo.holderName, property);
   }
   const account = declared?.account;
   if (!isText(account?.holderName) || !isText(account?.fingerprint)) {

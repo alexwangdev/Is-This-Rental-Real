@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "is_this_rental_real"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

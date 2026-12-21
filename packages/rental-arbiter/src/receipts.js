@@ -10,6 +10,15 @@ export async function appendReceipt(receipts, { type, at, data }) {
   return [...receipts, { ...body, hash: await hash("receipt", body) }];
 }
 
+export function summarize({ score, verdict, hardFails, blockers, factors, evidenceHash }) {
+  return { score, verdict, hardFails, blockers, factors, evidenceHash };
+}
+
+/** A one-entry chain for a result that opened no hold, so every verdict has a receipt. */
+export function verdictReceipt(evaluation, { at }) {
+  return appendReceipt([], { type: "checked", at, data: { evaluation: summarize(evaluation) } });
+}
+
 /** Returns {ok: true} or {ok: false, brokenAt: index}. */
 export async function verifyReceipts(receipts) {
   if (!Array.isArray(receipts) || receipts.length === 0) return { ok: false, brokenAt: 0 };

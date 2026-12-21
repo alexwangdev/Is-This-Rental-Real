@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authorize, cancel, openHold, recheck, release, reverify, verifyReceipts } from "../src/index.js";
+import { authorize, cancel, evaluate, openHold, recheck, release, reverify, verdictReceipt, verifyReceipts } from "../src/index.js";
 import { declare, evidence, otherAccount, scammerKey } from "./fixture.js";
 
 const at = "2026-01-01T00:00:00Z";
@@ -114,4 +114,16 @@ test("cancel ends the hold", async () => {
   const { hold } = await cancel(authorized, { at });
   assert.equal(hold.state, "cancelled");
   assert.equal((await release(hold, good, { at })).ok, false);
+});
+
+test("a new hold honours the tenant's earlier account for the same home", async () => {
+  const history = { verifiedAccountFingerprint: good.declaration.payload.account.fingerprint };
+  assert.equal((await openHold({ ...swapped, history }, { at })).reason, "not-verified");
+  assert.ok((await openHold({ ...swapped, history: { ...history, accountChangeConfirmed: true } }, { at })).ok);
+});
+
+test("a result that opens no hold still gets a receipt", async () => {
+  const receipts = await verdictReceipt(await evaluate({}), { at });
+  assert.equal(receipts[0].data.evaluation.verdict, "Do not send money");
+  assert.deepEqual(await verifyReceipts(receipts), { ok: true });
 });

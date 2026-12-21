@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "is_this_rental_real",
+      "front_man": "rental_checker",
+      "aliases": [
+        "is_this_rental_real",
+        "rental_checker"
+      ],
+      "url": "is_this_rental_real"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "is_this_rental_real",
+  "front_man": "rental_checker",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

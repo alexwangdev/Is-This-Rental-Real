@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this rental real?</title>
+<meta name="description" content="Check a rental listing against the public record and the landlord's signed statement before you send a deposit.">
+<link rel="icon" href="img/icon.svg">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<p class="demo-band">Demo: registry, landlord and photo records are made up, and deposits are simulated.</p>
+<header class="hero">
+  <h1>Is this rental real?</h1>
+  <p>Check the listing before you send a deposit. Fixed rules compare it with the public record and the landlord's signed statement. No AI decides the result.</p>
+  <div class="stories" role="group" aria-label="Demo stories">
+    <button type="button" data-story="scam"><strong>The scam</strong><span>A harbour-view condo, 40% under the going rent</span></button>
+    <button type="button" data-story="real"><strong>The real one</strong><span>The owner checks out, so a deposit hold is authorized</span></button>
+    <button type="button" data-story="swap"><strong>The swap</strong><span>The same home, then the bank account changes</span></button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="intake" aria-labelledby="intake-heading">
+    <h2 id="intake-heading">The listing</h2>
+    <form id="url-form" class="url-form" novalidate>
+      <label for="listing-url">Listing address on the web</label>
+      <div class="row">
+        <input id="listing-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" list="demo-urls" placeholder="https://">
+        <button type="submit" class="quiet">Read listing</button>
+      </div>
+      <datalist id="demo-urls"></datalist>
+      <p class="hint">Try a demo listing: <a href="listings/harbour-lane.html">Harbour Lane</a> or <a href="listings/maple-court.html">Maple Court</a>. Most listing sites block this, so you can also fill in the details.</p>
+      <p id="url-message" class="message" role="status"></p>
+    </form>
+    <form id="listing-form" novalidate>
+      <label for="address">Rental address</label>
+      <input id="address" name="address" type="text" maxlength="200" autocomplete="off">
+      <div class="pair">
+        <div>
+          <label for="landlordName">Landlord's name</label>
+          <input id="landlordName" name="landlordName" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div>
+          <label for="rentMonthly">Monthly rent</label>
+          <input id="rentMonthly" name="rentMonthly" type="number" min="1" step="any" autocomplete="off">
+        </div>
+      </div>
+      <label for="payToName">Name on the account you were told to pay</label>
+      <input id="payToName" name="payToName" type="text" maxlength="120" autocomplete="off">
+      <label for="text">Listing text and messages</label>
+      <textarea id="text" name="text" rows="6" maxlength="5000"></textarea>
+      <label for="photo-files">Listing photos</label>
+      <input id="photo-files" type="file" accept="image/*" multiple>
+      <div id="photo-list" class="photo-list"></div>
+      <p class="hint">Photos are compared in your browser and never uploaded.</p>
+      <button type="submit" class="primary">Check this rental</button>
+      <p id="form-message" class="message" role="alert"></p>
+    </form>
+    <details class="private">
+      <summary>Your private notes</summary>
+      <p class="hint">Kept in this browser only. They are never sent to a site or to the assistant.</p>
+      <label for="private-budget">Most you can pay up front</label>
+      <input id="private-budget" type="number" min="0" step="any" autocomplete="off">
+      <p id="budget-message" class="message"></p>
+      <fieldset>
+        <legend>Documents you have ready</legend>
+        <label><input type="checkbox" data-document="id"> Photo ID</label>
+        <label><input type="checkbox" data-document="income"> Proof of income or funds</label>
+        <label><input type="checkbox" data-document="admission"> Admission or job letter</label>
+        <label><input type="checkbox" data-document="reference"> References</label>
+      </fieldset>
+    </details>
+  </section>
+
+  <section id="report" class="report" aria-labelledby="verdict" tabindex="-1">
+    <ol id="story-steps" class="steps" aria-live="polite" hidden></ol>
+    <div id="report-empty">
+      <h2 id="empty-heading">No result yet</h2>
+      <p>Run a demo story above, or fill in a listing and check it. You will see a score out of 100 and the evidence behind each point.</p>
+    </div>
+    <div id="report-body" hidden>
+      <div id="verdict-panel" class="verdict">
+        <p class="score"><span id="score"></span><span class="of">out of 100</span></p>
+        <div>
+          <h2 id="verdict"></h2>
+          <p id="verdict-reason"></p>
+        </div>
+      </div>
+      <div id="hold" class="hold" hidden>
+        <h3 id="hold-title"></h3>
+        <p id="hold-text"></p>
+        <div id="hold-changes"></div>
+        <label id="confirm-row" class="confirm-row" hidden><input id="confirm-change" type="checkbox"> I confirmed the new account with the landlord in person or on a phone number I already had</label>
+        <div id="hold-actions" class="actions"></div>
+        <p id="hold-message" class="message" role="alert"></p>
+      </div>
+      <h3>The evidence</h3>
+      <table class="factors">
+        <thead><tr><th scope="col">What was checked</th><th scope="col">Finding</th><th scope="col">Points</th></tr></thead>
+        <tbody id="factors"></tbody>
+      </table>
+      <details class="receipt">
+        <summary>Receipt</summary>
+        <p>Each entry is chained to the one before, so an edited copy no longer adds up. Keep the last code somewhere else to compare.</p>
+        <ol id="receipt-list"></ol>
+        <button id="download-receipt" type="button" class="quiet">Download receipt</button>
+      </details>
+    </div>
+  </section>
+</main>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask about this rental</h2>
+  <p>The assistant can fill in a listing from text you paste, run the check and explain the evidence. It cannot change a score or release a deposit.</p>
+  <p class="assistant-note">Your messages and the listing on this page go to the AI provider you choose in the settings below. Your private notes do not.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+<footer>
+  <p>This helps you decide. It is not legal advice, and a good result is not a guarantee. See the home in person or by live video when you can.</p>
+</footer>
+</body>
+</html>
