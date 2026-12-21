@@ -50,7 +50,10 @@ Steps return `{ok, reason, hold, evaluation}` and never modify the hold passed i
 ## Limits
 
 - The account holder's name is the landlord's signed claim. No bank confirms it.
-- Someone who holds the owner's signing key passes the ownership check.
+- Someone who holds the owner's signing key passes every check on a first visit. Only an earlier
+  verified account (`history`) reveals the change.
+- Names ignore one side's middle initials: "Priya K. Raman" matches "Priya Raman". The signing key,
+  not the name, proves identity.
 - Pressure rules read English only. Other text counts as not checked.
 - Receipts reveal edits to a copy, but a whole chain can be rebuilt. Keep the last hash elsewhere.
 - Account fingerprints are hashes of short numbers, so they can be guessed. They are not secret.

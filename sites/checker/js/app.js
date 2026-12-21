@@ -2,10 +2,11 @@
 import { App, lacksEvidence } from "./page.js";
 import { hashPhoto } from "./photo-hash.js";
 import { PrivateNotes } from "./private-notes.js";
+import { drawRedTeam } from "./red-team.js";
 
 const page = App.page;
 const $ = id => document.getElementById(id);
-const FIELDS = ["address", "landlordName", "payToName", "rentMonthly", "text"];
+const FIELDS = ["address", "landlordName", "payToName", "payToInstitution", "payToNumber", "rentMonthly", "text"];
 
 const FACTOR_NAMES = {
   ownership: "Owner", account: "Receiving account", licence: "Licence", price: "Price",
@@ -263,3 +264,4 @@ page.onChange(() => {
 });
 drawListing();
 notes.draw(page);
+drawRedTeam($("red-team-results"));

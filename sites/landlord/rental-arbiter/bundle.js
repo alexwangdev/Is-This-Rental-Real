@@ -4,7 +4,7 @@ import { keyFingerprint } from "./declaration.js";
 
 /** Fingerprint of a receiving account, so sites never exchange the number itself. */
 export function accountFingerprint({ institution, accountNumber }) {
-  const digits = value => String(value).replace(/[\s-]/g, "");
+  const digits = value => String(value).replace(/[\s-]/g, "").toUpperCase();
   return hash("account-number", { institution: digits(institution), accountNumber: digits(accountNumber) });
 }
 

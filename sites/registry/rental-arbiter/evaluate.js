@@ -135,12 +135,17 @@ function rateComplaints({ complaints }) {
   return rate(score, complaints.open ? "open-complaints" : "no-open-complaints", `Open complaints: ${complaints.open}.`);
 }
 
-function ratePhotos({ listing, declared, photoIndex }) {
+function ratePhotos({ listing, declared, photoIndex }, identityProven) {
   if (!isPositive(photoIndex?.checked) || !Array.isArray(photoIndex.matches)) {
     return unknown("photos-not-checked", "No listing photos were checked for reuse.");
   }
   const landlord = declared?.landlordName ?? listing.landlordName;
   const others = photoIndex.matches.filter(match => !sameName(match?.landlordName, landlord));
+  // Scammers copy real listings. That must not count against an owner whose key proves who
+  // they are, but only for this same address: photos of another home are still a problem.
+  if (others.length > 0 && identityProven && others.every(match => sameAddress(match?.address, listing.address))) {
+    return rate(60, "photos-copied-by-other", "Someone else lists this same home with these photos. This landlord proved who they are, so the other listing may be a scam.");
+  }
   if (others.length > 0) {
     return rate(0, "photos-under-other-name", `The same photos appear in ${others.length} listing(s) under another name.`);
   }
@@ -207,13 +212,14 @@ export async function evaluate(evidence) {
     complaints: record.complaints,
     medianRent: record.medianRent,
   };
+  const ownership = await rateOwnership(input);
   const rated = {
-    ownership: await rateOwnership(input),
+    ownership,
     account: rateAccount(input),
     licence: rateLicence(input),
     price: ratePrice(input),
     complaints: rateComplaints(input),
-    photos: ratePhotos(input),
+    photos: ratePhotos(input, ownership.code === "ownership-match"),
     pressure: ratePressure(input),
     lease: rateLease(input),
   };

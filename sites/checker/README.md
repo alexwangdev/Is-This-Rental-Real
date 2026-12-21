@@ -33,6 +33,7 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 | `js/live-partners.js` | Asks the partner sites through the runtime's action bridge |
 | `js/consent.js` | The card shown before anything is sent |
 | `js/photo-hash.js`, `js/photo-index.js` | Photo comparison in the browser, against a small demo index |
+| `js/red-team.js`, `red-team.json` | Test results on the page, written by `npm run redteam -- --write` |
 | `js/private-notes.js` | The visitor's budget and checklist, in this browser's storage only |
 | `rental-arbiter/` | Copy of `packages/rental-arbiter/src`. Change it there, then `npm run sync` |
 | `site-actions.js`, `site.js` | The assistant's tools and its place on the page |

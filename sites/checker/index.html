@@ -51,6 +51,17 @@
       </div>
       <label for="payToName">Name on the account you were told to pay</label>
       <input id="payToName" name="payToName" type="text" maxlength="120" autocomplete="off">
+      <div class="pair">
+        <div>
+          <label for="payToNumber">Account number</label>
+          <input id="payToNumber" name="payToNumber" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="account-hint">
+        </div>
+        <div>
+          <label for="payToInstitution">Bank or its code</label>
+          <input id="payToInstitution" name="payToInstitution" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="account-hint">
+        </div>
+      </div>
+      <p id="account-hint" class="hint">If you were given an account, enter it exactly. A copied listing can differ only here. It is compared in your browser and never sent.</p>
       <label for="text">Listing text and messages</label>
       <textarea id="text" name="text" rows="6" maxlength="5000"></textarea>
       <label for="photo-files">Listing photos</label>
@@ -114,6 +125,11 @@
     </div>
   </section>
 </main>
+
+<section class="red-team" aria-labelledby="red-team-heading">
+  <h2 id="red-team-heading">How often is it wrong?</h2>
+  <div id="red-team-results"><p>The test results could not be loaded.</p></div>
+</section>
 
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask about this rental</h2>

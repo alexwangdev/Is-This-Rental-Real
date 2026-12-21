@@ -20,9 +20,13 @@ export function normalizeName(name) {
   return squash(parts.length === 2 ? `${parts[1]} ${parts[0]}` : parts.join(" "));
 }
 
+/** "priya k raman" without its middle initials: "priya raman". */
+const withoutInitials = name => name.replace(/(?<=\S )(?:[a-z] )+(?=\S)/g, "");
+
+/** Equal, or equal once one side's middle initials are left out. Two different initials differ. */
 export function sameName(a, b) {
-  const left = normalizeName(a);
-  return left !== "" && left === normalizeName(b);
+  const [left, right] = [normalizeName(a), normalizeName(b)];
+  return left !== "" && (left === right || withoutInitials(left) === right || left === withoutInitials(right));
 }
 
 /** True when two different names are within two edits. Only used to explain a mismatch. */

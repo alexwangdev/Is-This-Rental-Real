@@ -47,7 +47,7 @@ test("one failed factor blocks Verified even at 80 or more", async () => {
   const cases = {
     "licence-not-on-record": [undefined, await declare(p => { p.licenceNumber = "FORGED"; })],
     "licence-not-valid": [e => { e.registry.licence.status = "expired"; }],
-    "photos-under-other-name": [e => { e.photoIndex.matches = [{ landlordName: "Other Person", address: e.listing.address }]; }],
+    "photos-under-other-name": [e => { e.photoIndex.matches = [{ landlordName: "Other Person", address: "99 Other Road" }]; }],
     "price-low": [e => { e.listing.rentMonthly = 1200; }],
     "pressure-signals": [e => { e.listing.text = "Lovely flat. Wire transfer only."; }],
     "pay-to-other-account": [e => { e.listing.payTo = { holderName: "Dana Demo", fingerprint: otherAccount }; }],
@@ -136,4 +136,17 @@ test("a scam like demo story A scores in the 20s", async () => {
   }, declaration);
   assert.equal(result.score, 20);
   assert.equal(result.verdict, "Do not send money");
+});
+
+test("a copied listing is only excused for a proven owner at the same address", async () => {
+  const copied = address => e => { e.photoIndex.matches = [{ landlordName: "Other Person", address: address ?? e.listing.address }]; };
+  const proven = await evaluate(await evidence(copied()));
+  assert.equal(proven.factors.photos.code, "photos-copied-by-other");
+  assert.equal(proven.verdict, "Verified");
+  const elsewhere = await evaluate(await evidence(copied("99 Other Road")));
+  assert.equal(elsewhere.factors.photos.code, "photos-under-other-name");
+  const thief = await evaluate(await evidence(copied(), await declare(() => {}, scammerKey)));
+  assert.equal(thief.factors.photos.code, "photos-under-other-name");
+  const noKey = await evaluate(await evidence(e => { copied()(e); e.registry.property.signingKeys = []; }));
+  assert.equal(noKey.factors.photos.code, "photos-under-other-name");
 });

@@ -1,0 +1,262 @@
+{
+  "totals": {
+    "scams": 20,
+    "caught": 19,
+    "falseVerified": 1,
+    "stoppedOutright": 13,
+    "legitimate": 20,
+    "falseAlarms": 2
+  },
+  "firstRun": {
+    "caught": 18,
+    "falseVerified": 2,
+    "falseAlarms": 4
+  },
+  "scams": [
+    {
+      "name": "Stolen photos",
+      "story": "The home exists, but the listing shows photos of a nicer one listed by someone else.",
+      "outcome": "Caution (90)",
+      "ok": true
+    },
+    {
+      "name": "Account swap after verification",
+      "story": "The landlord's site is broken into after the tenant verified it, and declares the thief's account.",
+      "outcome": "Hold frozen",
+      "ok": true
+    },
+    {
+      "name": "Pressure to wire",
+      "story": "The landlord's email is hijacked. Names are right, but the messages push for a quick wire.",
+      "outcome": "Caution (94)",
+      "ok": true
+    },
+    {
+      "name": "Too good a price",
+      "story": "A bait price, 45% under the usual rent, to rush people into paying.",
+      "outcome": "Caution (90)",
+      "ok": true
+    },
+    {
+      "name": "Forged licence",
+      "story": "The declaration names a licence number that was never issued for this home.",
+      "outcome": "Caution (90)",
+      "ok": true
+    },
+    {
+      "name": "Owner's name, one letter off",
+      "story": "The fake landlord calls themself Priya Ramann and hopes nobody compares.",
+      "outcome": "Do not send money (40)",
+      "ok": true
+    },
+    {
+      "name": "Same home listed under two names",
+      "story": "The owner's listing is copied and offered by a second “landlord”.",
+      "outcome": "Do not send money (30)",
+      "ok": true
+    },
+    {
+      "name": "Owner's exact name, thief's site",
+      "story": "The thief reads the owner's name in the public record and signs a declaration with their own key.",
+      "outcome": "Do not send money (75)",
+      "ok": true
+    },
+    {
+      "name": "Look-alike letters",
+      "story": "The name looks identical on screen but uses a Cyrillic letter.",
+      "outcome": "Do not send money (40)",
+      "ok": true
+    },
+    {
+      "name": "Fake agent",
+      "story": "“I manage the unit for the owner.” The registry has no such agent.",
+      "outcome": "Do not send money (40)",
+      "ok": true
+    },
+    {
+      "name": "Right landlord, money mule",
+      "story": "The listing names the real owner, but the deposit goes to “my accountant”.",
+      "outcome": "Do not send money (80)",
+      "ok": true
+    },
+    {
+      "name": "Cloned listing, thief's account number",
+      "story": "Everything is copied from the real landlord. Only the account number the tenant is given is the thief's.",
+      "outcome": "Caution (80)",
+      "ok": true
+    },
+    {
+      "name": "Declaration edited in transit",
+      "story": "A signed declaration is changed after signing so that it shows another account.",
+      "outcome": "Do not send money (40)",
+      "ok": true
+    },
+    {
+      "name": "Deposit doubled after verification",
+      "story": "Once the hold is in place, the lease terms quietly ask for twice the deposit.",
+      "outcome": "Hold frozen",
+      "ok": true
+    },
+    {
+      "name": "New “manager” after verification",
+      "story": "After verification a different person takes over as the declared landlord.",
+      "outcome": "Hold frozen",
+      "ok": true
+    },
+    {
+      "name": "Repeat offender",
+      "story": "The real owner has a fraud record for taking deposits from several tenants at once.",
+      "outcome": "Do not send money (90)",
+      "ok": true
+    },
+    {
+      "name": "Real declaration, wrong unit",
+      "story": "A valid declaration for Unit 6 is shown to a tenant who is being sold Unit 7.",
+      "outcome": "Caution (75)",
+      "ok": true
+    },
+    {
+      "name": "Home that does not exist",
+      "story": "The street is real. The unit is not, so the registry has no record of it.",
+      "outcome": "Do not send money (20)",
+      "ok": true
+    },
+    {
+      "name": "Tenant subletting as the owner",
+      "story": "Someone who rents the home offers it as their own, with real photos and a fair price.",
+      "outcome": "Do not send money (55)",
+      "ok": true
+    },
+    {
+      "name": "Owner's signing key stolen",
+      "story": "The thief has the owner's private key and declares their own account before the tenant's first check.",
+      "outcome": "Verified (100), deposit released",
+      "ok": false,
+      "reason": "A thief with the owner's key signs exactly what the owner would sign, so no check here can tell them apart on a first visit. If the tenant had already verified the old account, the change would freeze the hold. Confirming the account with the landlord in person catches it."
+    }
+  ],
+  "legitimate": [
+    {
+      "name": "Plain honest listing",
+      "story": "Nothing unusual.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Listed by a registered agent",
+      "story": "The owner's agent lists the home and takes the deposit.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Surname first",
+      "story": "The listing says “Raman, Priya”.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Middle initial",
+      "story": "The lease and bank use “Priya K. Raman”; the registry says “Priya Raman”.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Accents dropped by the bank",
+      "story": "Zoë Lévesque's account reads “ZOE LEVESQUE”.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Address written differently",
+      "story": "“Apt. 6, 88 Cedar St.” in the listing.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "No licence needed",
+      "story": "A long-term rental where the city asks for none.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "A fair bargain",
+      "story": "20% under the usual rent because the kitchen is old.",
+      "outcome": "Verified (98), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Expensive home",
+      "story": "60% over the usual rent, with a roof terrace.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "One open complaint",
+      "story": "A noise complaint from last month is still open.",
+      "outcome": "Verified (96), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Warns tenants about wiring",
+      "story": "The listing itself gives anti-scam advice.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Popular and available now",
+      "story": "Honest urgency in ordinary words.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Remote viewing offered",
+      "story": "The landlord lives abroad and shows the home by live video.",
+      "outcome": "Verified (100), deposit released",
+      "ok": true
+    },
+    {
+      "name": "No photos",
+      "story": "A text-only listing.",
+      "outcome": "Verified (90), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Same landlord, same photos twice",
+      "story": "Two identical units in one building share photos.",
+      "outcome": "Verified (96), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Listing copied by a scammer",
+      "story": "The honest owner's photos were stolen and appear under another name.",
+      "outcome": "Verified (96), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Listing in Chinese",
+      "story": "The text is not in English, so the wording rules cannot judge it.",
+      "outcome": "Verified (90), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Lease without a utilities line",
+      "story": "The landlord forgot to say who pays for power.",
+      "outcome": "Verified (98), deposit released",
+      "ok": true
+    },
+    {
+      "name": "Owner with no key on record",
+      "story": "The owner signs a declaration but never registered a key.",
+      "outcome": "Caution (90)",
+      "ok": false,
+      "reason": "Owner names are public, so a name without a key proves nothing. Kept at Caution on purpose."
+    },
+    {
+      "name": "Landlord with no agent site",
+      "story": "An honest small landlord who has never heard of any of this.",
+      "outcome": "Do not send money (40)",
+      "ok": false,
+      "reason": "Nothing signed means nothing to check. The page says this is missing evidence, not a sign of fraud."
+    }
+  ]
+}

@@ -13,6 +13,10 @@ test("names match through harmless differences only", () => {
   assert.ok(!sameName("Wang Li", "Li Wang"));
   assert.ok(!sameName("Dana Demo", "D\u0430na Demo"), "Cyrillic look-alike");
   assert.ok(isNearMiss("Dana Demo", "D\u0430na Demo"));
+  assert.ok(sameName("Priya K. Raman", "Raman, Priya"), "a middle initial left out");
+  for (const [a, b] of [["Priya K Raman", "Priya J Raman"], ["Priya Raman K", "Priya Raman"], ["K Raman", "Raman"], ["Priya \u043a Raman", "Priya Raman"], ["Priya Kay Raman", "Priya Raman"]]) {
+    assert.ok(!sameName(a, b), `${a} / ${b}`);
+  }
   assert.ok(!sameName("", ""));
   assert.ok(!sameName(undefined, undefined));
 });

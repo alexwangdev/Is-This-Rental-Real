@@ -224,3 +224,20 @@ test("a photo matches through small differences only", () => {
   assert.deepEqual(lookUpPhotos(["ffffffff00000000"]), { checked: 1, matches: [] });
   assert.deepEqual(lookUpPhotos(["", "bad"]), { checked: 0, matches: [] });
 });
+
+test("the account the tenant was told to pay is compared, and stays out of the assistant's view", async () => {
+  const page = newPage();
+  await page.loadDemoListing("maple-court");
+  page.setListing({ payToNumber: "5555 1234" });
+  const half = await page.check();
+  assert.equal(half.field, "payToInstitution");
+  page.setListing({ payToInstitution: "DEMO-099" });
+  assert.ok((await page.check()).ok);
+  assert.equal(page.result.evaluation.factors.account.code, "pay-to-other-account");
+  assert.equal(page.hold, null);
+  assert.equal(page.getState().listing.accountToPayEntered, true);
+  assert.doesNotMatch(JSON.stringify([page.getState(), page.receipts]), /5555|DEMO-099/);
+  page.setListing({ payToInstitution: "demo 001", payToNumber: "00004242" });
+  await page.check();
+  assert.equal(page.result.evaluation.verdict, "Verified");
+});

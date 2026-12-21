@@ -118,6 +118,14 @@ summary { cursor: pointer; font-weight: 600; }
 .receipt li { margin: 8px 0; }
 .receipt code { font-size: .8rem; overflow-wrap: anywhere; color: var(--soft); }
 
+.red-team { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
+.red-team p { margin-top: 8px; max-width: 70ch; }
+.red-team h3 { margin-top: 18px; }
+.red-team ul { margin: 8px 0 0; padding-left: 20px; max-width: 75ch; }
+.red-team li { margin: 6px 0; }
+.red-team summary { cursor: pointer; margin-top: 16px; font-weight: 600; }
+.red-team .numbers { font-size: 1.25rem; font-weight: 600; }
+
 footer { max-width: 1248px; margin: 32px auto; padding: 0 24px; color: var(--soft); font-size: .93rem; }
 .listing-page main { max-width: 860px; margin: 24px auto; padding: 0 24px; display: grid; gap: 14px; }
 .listing-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

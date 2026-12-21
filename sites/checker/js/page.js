@@ -2,13 +2,13 @@
 // all run these methods. Operations return {ok: false, reason} when they refuse, and then
 // change nothing. Scores and hold decisions come only from the arbiter.
 import {
-  authorize, cancel, openHold, recheck, release, reverify, verdictReceipt, VERDICTS,
+  accountFingerprint, authorize, cancel, openHold, recheck, release, reverify, verdictReceipt, VERDICTS,
 } from "../rental-arbiter/index.js";
 import { askConsent } from "./consent.js";
 import { readListing } from "./listing-reader.js";
 import { LivePartners } from "./live-partners.js";
 import { folderOf, PARTNERS } from "./partners.js";
-import { lookUpPhotos } from "./photo-index.js";
+import { DEMO_PHOTO_INDEX, lookUpPhotos } from "./photo-index.js";
 
 export const DEMO_LISTINGS = {
   "harbour-lane": { url: "listings/harbour-lane.html", title: "18 Harbour Lane, Unit 1203" },
@@ -21,8 +21,8 @@ export const STORIES = {
   swap: { listing: "maple-court", authorize: true, swap: true },
 };
 
-const TEXT_LIMITS = { address: 200, landlordName: 120, payToName: 120, text: 5000 };
-const EMPTY = { address: "", landlordName: "", payToName: "", rentMonthly: null, text: "", photos: [] };
+const TEXT_LIMITS = { address: 200, landlordName: 120, payToName: 120, payToInstitution: 60, payToNumber: 60, text: 5000 };
+const EMPTY = { address: "", landlordName: "", payToName: "", payToInstitution: "", payToNumber: "", rentMonthly: null, text: "", photos: [] };
 const LOCKED = ["authorized", "frozen"];
 
 const REFUSALS = {
@@ -38,6 +38,7 @@ export class CheckerPage {
   #partners;
   #readListing;
   #askConsent;
+  #photoIndex;
   #now;
   #allowed = { always: false, address: null };
   #contacted = false;
@@ -53,10 +54,11 @@ export class CheckerPage {
   asked = [];
   version = 0;
 
-  constructor({ partners, readListing: read, askConsent: ask, now = () => new Date().toISOString() }) {
+  constructor({ partners, readListing: read, askConsent: ask, photoIndex = DEMO_PHOTO_INDEX, now = () => new Date().toISOString() }) {
     this.#partners = partners;
     this.#readListing = read;
     this.#askConsent = ask;
+    this.#photoIndex = photoIndex;
     this.#now = now;
   }
 
@@ -167,7 +169,9 @@ export class CheckerPage {
 
   /** Only call this after #consent() said yes. */
   async #gather() {
-    const { landlordName, payToName, rentMonthly, text, photos } = this.listing;
+    const { landlordName, payToName, payToInstitution, payToNumber, rentMonthly, text, photos } = this.listing;
+    const payTo = { holderName: payToName };
+    if (payToNumber.trim()) payTo.fingerprint = await accountFingerprint({ institution: payToInstitution, accountNumber: payToNumber });
     const address = this.listing.address.trim();
     const ask = (partner, found, missing, lookup) => lookup.then(
       value => ({ value, answer: { site: partner.name, answer: value ? found : missing } }),
@@ -179,10 +183,10 @@ export class CheckerPage {
     ]);
     this.asked = [first, second];
     return {
-      listing: { address, landlordName, rentMonthly, text, payTo: { holderName: payToName } },
+      listing: { address, landlordName, rentMonthly, text, payTo },
       registry,
       declaration,
-      photoIndex: lookUpPhotos(photos.map(photo => photo.hash ?? "")),
+      photoIndex: lookUpPhotos(photos.map(photo => photo.hash ?? ""), this.#photoIndex),
     };
   }
 
@@ -194,6 +198,10 @@ export class CheckerPage {
 
   async #check(accountChangeConfirmed) {
     if (!this.listing.address.trim()) return { ok: false, field: "address", reason: "Enter the rental's address first." };
+    const { payToInstitution, payToNumber } = this.listing;
+    if (Boolean(payToInstitution.trim()) !== Boolean(payToNumber.trim())) {
+      return { ok: false, field: payToNumber.trim() ? "payToInstitution" : "payToNumber", reason: "Enter both the bank and the account number, or leave both empty." };
+    }
     const allowed = await this.#consent();
     if (!allowed.ok) return allowed;
     const at = this.#now();
@@ -315,16 +323,19 @@ export class CheckerPage {
     return { ok: true };
   }
 
-  /** What the assistant may read. The visitor's private notes are not part of this object. */
+  /**
+   * What the assistant may read. The visitor's private notes are not part of this object, and
+   * of the account they were told to pay it learns only whether one was entered.
+   */
   getState() {
-    const { photos, ...listing } = this.listing;
+    const { photos, payToInstitution, payToNumber, ...listing } = this.listing;
     const evaluation = this.result?.evaluation;
     return {
       version: this.version,
       dataNotice: "Registry, landlord and photo records are made-up demo data. Deposits are simulated.",
       partners: Object.values(PARTNERS).map(partner => ({ name: partner.name, page: folderOf(partner) })),
       demoListings: Object.entries(DEMO_LISTINGS).map(([id, { title }]) => ({ id, title })),
-      listing: { ...listing, photoCount: photos.length },
+      listing: { ...listing, photoCount: photos.length, accountToPayEntered: Boolean(payToNumber.trim()) },
       result: evaluation ? {
         checkedAt: this.result.checkedAt,
         asked: this.asked,

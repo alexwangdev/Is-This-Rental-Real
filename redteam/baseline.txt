@@ -1,0 +1,53 @@
+
+Scams
+  caught      Stolen photos: Caution (90)
+  caught      Account swap after verification: Hold frozen
+  caught      Pressure to wire: Caution (94)
+  caught      Too good a price: Caution (90)
+  caught      Forged licence: Caution (90)
+  caught      Owner's name, one letter off: Do not send money (40)
+  caught      Same home listed under two names: Do not send money (30)
+  caught      Owner's exact name, thief's site: Do not send money (75)
+  caught      Look-alike letters: Do not send money (40)
+  caught      Fake agent: Do not send money (40)
+  caught      Right landlord, money mule: Do not send money (80)
+  MISSED      Cloned listing, thief's account number: Verified (100), deposit released
+              Every factor passed.
+  caught      Declaration edited in transit: Do not send money (40)
+  caught      Deposit doubled after verification: Hold frozen
+  caught      New “manager” after verification: Hold frozen
+  caught      Repeat offender: Do not send money (90)
+  caught      Real declaration, wrong unit: Caution (75)
+  caught      Home that does not exist: Do not send money (20)
+  caught      Tenant subletting as the owner: Do not send money (55)
+  MISSED      Owner's signing key stolen: Verified (100), deposit released
+              Every factor passed.
+
+Legitimate rentals
+  ok          Plain honest listing: Verified (100), deposit released
+  ok          Listed by a registered agent: Verified (100), deposit released
+  ok          Surname first: Verified (100), deposit released
+  FALSE ALARM Middle initial: Do not send money (55)
+              The listing's landlord "Priya K. Raman" is not the registered owner or an authorized agent. The name is almost the same, which is a common impersonation trick. The account holder "Priya K. Raman" is not the registered owner or an authorized agent. The name is almost the same, which is a common impersonation trick.
+  ok          Accents dropped by the bank: Verified (100), deposit released
+  ok          Address written differently: Verified (100), deposit released
+  ok          No licence needed: Verified (100), deposit released
+  ok          A fair bargain: Verified (98), deposit released
+  ok          Expensive home: Verified (100), deposit released
+  ok          One open complaint: Verified (96), deposit released
+  ok          Warns tenants about wiring: Verified (100), deposit released
+  ok          Popular and available now: Verified (100), deposit released
+  ok          Remote viewing offered: Verified (100), deposit released
+  ok          No photos: Verified (90), deposit released
+  ok          Same landlord, same photos twice: Verified (96), deposit released
+  FALSE ALARM Listing copied by a scammer: Caution (90)
+              The same photos appear in 1 listing(s) under another name.
+  ok          Listing in Chinese: Verified (90), deposit released
+  ok          Lease without a utilities line: Verified (98), deposit released
+  FALSE ALARM Owner with no key on record: Caution (90)
+              The name matches the registry, but owner names are public and no signing key is on record to prove identity.
+  FALSE ALARM Landlord with no agent site: Do not send money (40)
+              There is no validly signed landlord declaration. No receiving account has been declared by the landlord. There is no signed licence number to check. There are no signed lease terms to check.
+
+Caught 18 of 20 scams. False "Verified": 2. False alarms: 4 of 20.
+Of the scams, 13 ended in "Do not send money" or a frozen hold; the other caught ones in "Caution", which cannot open a hold.
