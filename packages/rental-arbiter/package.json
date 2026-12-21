@@ -1,0 +1,11 @@
+{
+  "name": "rental-arbiter",
+  "version": "0.1.0",
+  "description": "Deterministic rental-fraud scorecard and deposit freeze for agentic websites. No LLM, no dependencies.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./src/index.js",
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test \"test/*.test.js\"" }
+}
