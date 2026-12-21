@@ -40,7 +40,12 @@ class CasePartners {
 }
 
 /** One case: check it, and if it is Verified, hold the deposit and try to release it. */
-export async function runCase({ set, later }) {
+export async function runCase(item) {
+  return resultOf(await evaluationOf(item));
+}
+
+/** The page after the case has run: its last evaluation and its hold. */
+export async function evaluationOf({ set, later }) {
   const rental = home();
   set(rental);
   const page = new CheckerPage({
@@ -59,14 +64,17 @@ export async function runCase({ set, later }) {
     later?.(rental);
     await page.releaseHold();
   }
-  const { score, verdict, factors } = page.result.evaluation;
-  const frozen = page.hold?.state === "frozen";
+  return { evaluation: page.result.evaluation, hold: page.hold };
+}
+
+function resultOf({ evaluation: { score, verdict, factors }, hold }) {
+  const frozen = hold?.state === "frozen";
   return {
     score, verdict, frozen,
-    released: page.hold?.state === "released",
+    released: hold?.state === "released",
     named: [
       ...Object.keys(factors).filter(name => factors[name].status !== "pass"),
-      ...(frozen ? page.hold.freeze.changes.map(change => change.element) : []),
+      ...(frozen ? hold.freeze.changes.map(change => change.element) : []),
     ],
     problems: Object.values(factors).filter(factor => factor.status !== "pass").map(factor => factor.detail),
   };

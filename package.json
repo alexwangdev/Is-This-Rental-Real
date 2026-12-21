@@ -3,11 +3,14 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "judge-proxy": "node proxy/local.mjs",
     "redteam": "node redteam/run.mjs",
     "serve": "node scripts/serve.mjs",
     "sync": "node scripts/sync-arbiter.mjs",
-    "test": "node --test \"packages/*/test/*.test.js\" \"sites/*/tests/*.test.mjs\" \"redteam/*.test.mjs\""
+    "test": "node --test \"packages/*/test/*.test.js\" \"sites/*/tests/*.test.mjs\" \"redteam/*.test.mjs\" \"proxy/test/*.test.mjs\""
   }
 }

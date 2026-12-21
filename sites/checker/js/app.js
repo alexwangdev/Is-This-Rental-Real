@@ -3,22 +3,14 @@ import { App, lacksEvidence } from "./page.js";
 import { hashPhoto } from "./photo-hash.js";
 import { PrivateNotes } from "./private-notes.js";
 import { drawRedTeam } from "./red-team.js";
+import { findingText, messageText, nextSteps, reasonText, WORDS } from "./words.js";
 
 const page = App.page;
 const $ = id => document.getElementById(id);
 const FIELDS = ["address", "landlordName", "payToName", "payToInstitution", "payToNumber", "rentMonthly", "text"];
 
-const FACTOR_NAMES = {
-  ownership: "Owner", account: "Receiving account", licence: "Licence", price: "Price",
-  complaints: "Complaints and fraud record", photos: "Photo reuse", pressure: "Pressure signals", lease: "Lease terms",
-};
-const STATUS_NAMES = { pass: "OK", warn: "Check", fail: "Problem", unknown: "No evidence" };
-const CHANGE_NAMES = {
-  "account.fingerprint": "Receiving account", "account.holderName": "Account holder", "identity.landlordName": "Landlord",
-  "identity.key": "Landlord's signing key", "identity.licenceNumber": "Licence number", "identity.address": "Address",
-  "identity.role": "Landlord's role", "terms.deposit": "Deposit", "terms.rentMonthly": "Monthly rent", "terms.termMonths": "Term in months",
-  "terms.utilities": "Utilities", "terms.termination": "Ending the lease", "terms.currency": "Currency",
-};
+let lang = navigator.language?.toLowerCase().startsWith("zh") ? "zh" : "en";
+const words = () => WORDS[lang];
 
 function make(tag, { text, ...attributes } = {}, ...children) {
   const element = document.createElement(tag);
@@ -30,7 +22,7 @@ function make(tag, { text, ...attributes } = {}, ...children) {
 
 const money = (amount, currency) => {
   try {
-    return new Intl.NumberFormat("en-CA", { style: "currency", currency }).format(amount);
+    return new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-CA", { style: "currency", currency }).format(amount);
   } catch {
     return `${amount} ${currency ?? ""}`.trim();
   }
@@ -107,13 +99,6 @@ $("url-form").addEventListener("submit", async event => {
 
 /* ---- Result ---- */
 
-function verdictReason({ hardFails, blockers, factors, verdict }) {
-  if (hardFails.length) return factors[hardFails[0]].detail;
-  if (verdict === "Verified") return "The owner, account, licence and record all check out. Still see the home before you pay.";
-  if (blockers.length && factors[blockers[0]].status !== "unknown") return factors[blockers[0]].detail;
-  return "Nobody could confirm this landlord. That is not a sign of fraud, but there is no proof the rental is real either.";
-}
-
 function drawResult() {
   const evaluation = page.result?.evaluation;
   $("report-empty").hidden = Boolean(evaluation);
@@ -122,40 +107,34 @@ function drawResult() {
   if (!evaluation) return;
   $("verdict-panel").dataset.verdict = lacksEvidence(evaluation) && evaluation.score < 50 ? "unproven" : evaluation.verdict;
   $("score").textContent = evaluation.score;
-  $("verdict").textContent = lacksEvidence(evaluation) ? `${evaluation.verdict}: not enough evidence` : evaluation.verdict;
-  $("verdict-reason").textContent = verdictReason(evaluation);
-  $("asked").replaceChildren(...page.asked.map(({ site, answer }) => make("li", {}, make("strong", { text: site }), ` ${answer}.`)));
+  $("verdict").textContent = words().verdicts[evaluation.verdict] + (lacksEvidence(evaluation) ? words().notEnough : "");
+  $("verdict-reason").textContent = reasonText(lang, evaluation);
+  $("next-steps").replaceChildren(...nextSteps(lang, evaluation, page.hold).map(text => make("li", { text })));
+  $("asked").replaceChildren(...page.asked.map(({ site, answer }) => make("li", {}, make("strong", { text: site }), lang === "zh" ? `：${messageText(lang, answer)}。` : ` ${answer}.`)));
   $("factors").replaceChildren(...Object.entries(evaluation.factors).map(([name, factor]) => make("tr", { "data-status": factor.status },
-    make("th", { scope: "row", text: FACTOR_NAMES[name] }),
-    make("td", {}, make("span", { class: "status", text: STATUS_NAMES[factor.status] }), ` ${factor.detail}`),
+    make("th", { scope: "row", text: words().factors[name] }),
+    make("td", {}, make("span", { class: "status", text: words().statuses[factor.status] }), ` ${findingText(lang, factor)}`),
     make("td", { class: "points", text: `${Number((factor.weight * factor.score / 100).toFixed(1))} / ${factor.weight}` }))));
 }
 
 /* ---- Hold ---- */
 
-const shorten = value => (typeof value === "string" && /^[0-9a-f]{64}$/.test(value) ? `ID ${value.slice(0, 8)}` : String(value ?? "none"));
-
-const HOLD_TEXT = {
-  verified: ["Ready to hold", hold => `You can hold a simulated deposit of ${money(hold.amount, hold.currency)} for ${hold.facts.account.holderName}. The hold covers exactly these lease terms, this account and this landlord.`],
-  authorized: ["Deposit on hold", hold => `${money(hold.amount, hold.currency)} is held for ${hold.facts.account.holderName} (simulated). If the terms, account or landlord change, the hold freezes.`],
-  frozen: ["Frozen. The money never moved.", hold => `The ${money(hold.amount, hold.currency)} hold is void. ${hold.freeze.changes.length ? "This changed after you verified the rental:" : "The rental no longer checks out."}`],
-  released: ["Deposit released", hold => `${money(hold.amount, hold.currency)} was released to ${hold.facts.account.holderName} (simulated).`],
-  cancelled: ["Hold cancelled", () => "No money moved."],
-};
+const shorten = value => (typeof value === "string" && /^[0-9a-f]{64}$/.test(value) ? `ID ${value.slice(0, 8)}` : String(value ?? words().none));
 
 const HOLD_ACTIONS = {
-  verified: [["Authorize hold", "primary", () => page.authorizeHold({ expectedVersion: page.version })]],
+  verified: [["authorize", "primary", () => page.authorizeHold({ expectedVersion: page.version })]],
   authorized: [
-    ["Check for changes", "primary", () => page.recheckHold()],
-    ["Release deposit", "quiet", () => page.releaseHold()],
-    ["Cancel hold", "quiet", () => page.cancelHold()],
+    ["recheck", "primary", () => page.recheckHold()],
+    ["release", "quiet", () => page.releaseHold()],
+    ["cancel", "quiet", () => page.cancelHold()],
   ],
   frozen: [
-    ["Verify again", "primary", () => page.reverifyHold({ accountChangeConfirmed: $("confirm-change").checked })],
-    ["Cancel hold", "quiet", () => page.cancelHold()],
+    ["reverify", "primary", () => page.reverifyHold({ accountChangeConfirmed: $("confirm-change").checked })],
+    ["cancel", "quiet", () => page.cancelHold()],
   ],
 };
 
+/** A message from the page, or the name of one of words(). Translated when it is drawn. */
 let holdMessage = "";
 
 async function runHoldAction(run) {
@@ -163,7 +142,7 @@ async function runHoldAction(run) {
   const before = page.hold;
   const done = await run();
   if (!done.ok) holdMessage = page.hold.state === "frozen" && before.state !== "frozen" ? "" : done.reason;
-  else if (page.hold === before) holdMessage = "Nothing has changed since you verified this rental.";
+  else if (page.hold === before) holdMessage = "unchanged";
   drawHold();
   $("hold-title").focus();
 }
@@ -172,47 +151,74 @@ function drawHold() {
   const { hold } = page;
   $("hold").hidden = !hold;
   if (!hold) return;
-  const [title, describe] = HOLD_TEXT[hold.state];
+  const [title, describe] = words().holds[hold.state];
   $("hold").dataset.state = hold.state;
   $("hold-title").textContent = title;
   $("hold-title").tabIndex = -1;
-  $("hold-text").textContent = describe(hold);
   const changes = hold.state === "frozen" ? hold.freeze.changes : [];
+  $("hold-text").textContent = describe(money(hold.amount, hold.currency), hold.facts.account.holderName, changes.length > 0);
   $("hold-changes").replaceChildren(...changes.map(({ element, field, before, after }) => make("dl", {},
-    make("dt", { text: CHANGE_NAMES[`${element}.${field}`] ?? `${element}: ${field}` }),
+    make("dt", { text: words().changes[`${element}.${field}`] ?? `${element}: ${field}` }),
     make("dd", {}, make("del", { text: shorten(before) }), " → ", make("ins", { text: shorten(after) })))));
   $("confirm-row").hidden = !changes.some(({ element }) => element === "account");
   if ($("confirm-row").hidden) $("confirm-change").checked = false;
-  const buttons = (HOLD_ACTIONS[hold.state] ?? []).map(([label, style, run]) => {
-    const button = make("button", { type: "button", class: style, text: label });
+  const buttons = (HOLD_ACTIONS[hold.state] ?? []).map(([name, style, run]) => {
+    const button = make("button", { type: "button", class: style, text: words().buttons[name] });
     button.addEventListener("click", () => runHoldAction(run));
     return button;
   });
   if (hold.state === "authorized") {
-    const swap = make("button", { type: "button", class: "demo-control", text: "Demo: landlord changes the account" });
+    const swap = make("button", { type: "button", class: "demo-control", text: words().buttons.swap });
     swap.addEventListener("click", async () => {
       swap.disabled = true;
       const done = await page.swapDemoAccount();
-      holdMessage = done.ok ? "The landlord's site now declares another account. Check for changes, or try to release the deposit." : done.reason;
+      holdMessage = done.ok ? "swapped" : done.reason;
       drawHold();
     });
     buttons.push(swap);
   }
   $("hold-actions").replaceChildren(...buttons);
-  $("hold-message").textContent = holdMessage;
+  $("hold-message").textContent = ["unchanged", "swapped"].includes(holdMessage) ? words()[holdMessage] : messageText(lang, holdMessage);
 }
 
 /* ---- Receipt ---- */
 
 function drawReceipt() {
   $("receipt-list").replaceChildren(...page.receipts.map(({ type, at, hash }) => make("li", {},
-    make("strong", { text: type }), ` ${new Date(at).toLocaleString()} `, make("code", { text: hash }))));
+    make("strong", { text: type }), ` ${new Date(at).toLocaleString(words().lang)} `, make("code", { text: hash }))));
 }
 
 $("download-receipt").addEventListener("click", () => {
   const address = URL.createObjectURL(new Blob([JSON.stringify(page.receipts, null, 2)], { type: "application/json" }));
   make("a", { href: address, download: "rental-check-receipt.json" }).click();
   setTimeout(() => URL.revokeObjectURL(address), 1000);
+});
+
+/* ---- Language and explanation ---- */
+
+function drawWords() {
+  $("report-body").lang = words().lang;
+  for (const element of document.querySelectorAll("[data-word]")) element.textContent = words()[element.dataset.word];
+  for (const button of document.querySelectorAll("[data-lang]")) button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+}
+
+for (const button of document.querySelectorAll("[data-lang]")) {
+  button.addEventListener("click", () => {
+    lang = button.dataset.lang;
+    drawWords();
+    drawResult();
+    drawHold();
+    drawReceipt();
+  });
+}
+
+/** Put the question to the assistant as if typed. Without a key, the chat says how to add one. */
+$("ask-assistant").addEventListener("click", () => {
+  $("assistant").scrollIntoView({ block: "start" });
+  const input = $("ns-input");
+  if (!input) return;
+  input.value = words().prompt;
+  $("ns-send").click();
 });
 
 /* ---- Demo stories ---- */
@@ -263,5 +269,6 @@ page.onChange(() => {
   notes.draw(page);
 });
 drawListing();
+drawWords();
 notes.draw(page);
 drawRedTeam($("red-team-results"));

@@ -95,8 +95,12 @@
       <p>Run a demo story above, or fill in a listing and check it. You will see a score out of 100 and the evidence behind each point.</p>
     </div>
     <div id="report-body" hidden>
+      <div class="languages" role="group" aria-label="Report language">
+        <button type="button" data-lang="en" lang="en">English</button>
+        <button type="button" data-lang="zh" lang="zh-Hans">中文</button>
+      </div>
       <div id="verdict-panel" class="verdict">
-        <p class="score"><span id="score"></span><span class="of">out of 100</span></p>
+        <p class="score"><span id="score"></span><span class="of" data-word="score"></span></p>
         <div>
           <h2 id="verdict"></h2>
           <p id="verdict-reason"></p>
@@ -106,21 +110,24 @@
         <h3 id="hold-title"></h3>
         <p id="hold-text"></p>
         <div id="hold-changes"></div>
-        <label id="confirm-row" class="confirm-row" hidden><input id="confirm-change" type="checkbox"> I confirmed the new account with the landlord in person or on a phone number I already had</label>
+        <label id="confirm-row" class="confirm-row" hidden><input id="confirm-change" type="checkbox"> <span data-word="confirm"></span></label>
         <div id="hold-actions" class="actions"></div>
         <p id="hold-message" class="message" role="alert"></p>
       </div>
-      <h3>The evidence</h3>
+      <h3 data-word="next"></h3>
+      <ul id="next-steps" class="next-steps"></ul>
+      <p><button id="ask-assistant" type="button" class="quiet" data-word="ask"></button></p>
+      <h3 data-word="evidence"></h3>
       <ul id="asked" class="asked"></ul>
       <table class="factors">
-        <thead><tr><th scope="col">What was checked</th><th scope="col">Finding</th><th scope="col">Points</th></tr></thead>
+        <thead><tr><th scope="col" data-word="checked"></th><th scope="col" data-word="finding"></th><th scope="col" data-word="points"></th></tr></thead>
         <tbody id="factors"></tbody>
       </table>
       <details class="receipt">
-        <summary>Receipt</summary>
-        <p>Each entry is chained to the one before, so an edited copy no longer adds up. Keep the last code somewhere else to compare.</p>
+        <summary data-word="receipt"></summary>
+        <p data-word="receiptNote"></p>
         <ol id="receipt-list"></ol>
-        <button id="download-receipt" type="button" class="quiet">Download receipt</button>
+        <button id="download-receipt" type="button" class="quiet" data-word="download"></button>
       </details>
     </div>
   </section>
@@ -134,7 +141,7 @@
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask about this rental</h2>
   <p>The assistant can fill in a listing from text you paste, run the check and explain the evidence. It cannot change a score or release a deposit.</p>
-  <p class="assistant-note">Your messages and the listing on this page go to the AI provider you choose in the settings below. Your private notes do not. It can also ask the registry's and the landlord's assistants a question, after you agree each time.</p>
+  <p class="assistant-note">Your messages and the listing on this page go to the AI provider shown in AI model settings below. If that line says this site pays, they pass through this site's own service on the way, which keeps no copy. Your private notes do not. It can also ask the registry's and the landlord's assistants a question, after you agree each time.</p>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
   <div id="agent-app">
     <div data-ns-slot="header"></div>

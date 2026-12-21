@@ -90,6 +90,11 @@ summary { cursor: pointer; font-weight: 600; }
 .confirm-row { display: flex; gap: 8px; margin-top: 14px; align-items: baseline; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
+.languages { display: flex; gap: 4px; justify-content: flex-end; margin-bottom: 10px; order: -2; }
+.languages button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }
+.languages button[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+.next-steps { margin: 0 0 12px; padding-left: 20px; }
+.next-steps li { margin: 4px 0; }
 .report h3:not(.hold h3) { margin: 24px 0 8px; }
 .asked { list-style: none; margin: 0 0 14px; padding: 0; color: var(--soft); }
 .asked strong { color: var(--ink); }

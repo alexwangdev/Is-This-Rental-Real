@@ -1,0 +1,25 @@
+name = "rental-judge-proxy"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+# OTARI_API_KEY is a secret: npx wrangler secret put OTARI_API_KEY. Never write it here.
+[vars]
+MODEL = "alibaba/qwen3.8-flash"
+# The checker's exact address, with no path. Separate several with commas.
+ALLOWED_ORIGINS = "http://127.0.0.1:8080"
+TOTAL_USD = "5"
+DAY_USD = "2"
+VISITOR_CALLS_PER_DAY = "80"
+MAX_REQUEST_BYTES = "120000"
+MAX_OUTPUT_TOKENS = "2048"
+# Used only to reserve money before a call. Keep both above the model's real price.
+CEILING_INPUT_USD_PER_MILLION = "1"
+CEILING_OUTPUT_USD_PER_MILLION = "4"
+
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]

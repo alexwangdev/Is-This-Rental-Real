@@ -33,6 +33,7 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 | `js/live-partners.js` | Asks the partner sites through the runtime's action bridge |
 | `js/consent.js` | The card shown before anything is sent |
 | `js/photo-hash.js`, `js/photo-index.js` | Photo comparison in the browser, against a small demo index |
+| `js/words.js` | Every word of the report, in English and Chinese, chosen by the arbiter's codes |
 | `js/red-team.js`, `red-team.json` | Test results on the page, written by `npm run redteam -- --write` |
 | `js/private-notes.js` | The visitor's budget and checklist, in this browser's storage only |
 | `rental-arbiter/` | Copy of `packages/rental-arbiter/src`. Change it there, then `npm run sync` |
@@ -71,6 +72,18 @@ To use hosted partner sites, run this, then rebuild the network:
 ```shell
 node scripts/set-partners.mjs https://registry.example/ https://landlord.example/
 ```
+
+## Who pays for the assistant
+
+The default router is hosted Mozilla Otari with `alibaba/qwen3.8-flash`. As published here, visitors add
+their own key under "AI model settings". To pay for them instead, with a spending cap, deploy the
+[judge proxy](../../proxy/README.md) and run:
+
+```shell
+node scripts/set-judge-proxy.mjs https://<your worker>.workers.dev/v1
+```
+
+Then rebuild the network. The check, the stories and the Chinese report need no model at all.
 
 ## Where data goes
 
