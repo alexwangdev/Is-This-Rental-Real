@@ -1,0 +1,61 @@
+{
+  "listing": {
+    "address": "12 Example St, Unit 4",
+    "landlordName": "Dana Demo",
+    "rentMonthly": 2000,
+    "text": "Bright one-bedroom near the park. Viewings on weekends."
+  },
+  "declaration": {
+    "payload": {
+      "landlordName": "Dana Demo",
+      "role": "owner",
+      "address": "12 Example Street, Unit 4",
+      "licenceNumber": "DEMO-001",
+      "account": {
+        "holderName": "Dana Demo",
+        "fingerprint": "ec8af37bc2ca138a58ba75158f3d8cf3a91d968cbe22ce3da1ae68371b62dc4e"
+      },
+      "lease": {
+        "termMonths": 12,
+        "rentMonthly": 2000,
+        "deposit": 2000,
+        "currency": "CAD",
+        "utilities": "Heat included",
+        "termination": "60 days notice"
+      }
+    },
+    "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "EfMYAnvqijeOTxRBAuR6ms12DzGCEQx5kCw3PQ9JbcE",
+      "y": "uP_mB8OS8fLkto-359utLyjzcDxVzr52RocxUem9AQQ"
+    },
+    "signature": "r4ZIZVOPpssNvqXt0/zrsY2aRTmJP5v/HEkJSDIbh15pKU7VK/Tb8sNvm5Boofxp0jgap5iB2IkROqc4T+fA3g=="
+  },
+  "registry": {
+    "property": {
+      "address": "12 Example Street Unit 4",
+      "ownerName": "Dana Demo",
+      "authorizedAgents": [
+        "Avery Agent"
+      ],
+      "signingKeys": [
+        "6a7b317f729b458d11d319462fec6f13ca02c9d947eea85cdd7c32bbb81474b5"
+      ]
+    },
+    "licence": {
+      "required": true,
+      "number": "DEMO-001",
+      "status": "valid"
+    },
+    "complaints": {
+      "open": 0,
+      "knownFraud": false
+    },
+    "medianRent": 2000
+  },
+  "photoIndex": {
+    "checked": 3,
+    "matches": []
+  }
+}

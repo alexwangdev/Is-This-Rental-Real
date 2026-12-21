@@ -4,8 +4,33 @@
   "description": "Deterministic rental-fraud scorecard and deposit freeze for agentic websites. No LLM, no dependencies.",
   "type": "module",
   "license": "Apache-2.0",
-  "exports": "./src/index.js",
-  "files": ["src", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test \"test/*.test.js\"" }
+  "exports": {
+    ".": "./src/index.js",
+    "./embed": "./embed/rental-verdict.js"
+  },
+  "files": [
+    "src",
+    "embed",
+    "example",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "keywords": [
+    "rental",
+    "fraud",
+    "agentic-web",
+    "deposit",
+    "verification"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexwangdev/rental-arbiter.git"
+  }
 }

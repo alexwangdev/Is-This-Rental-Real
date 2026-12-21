@@ -4,8 +4,25 @@ Deterministic checks for "is this rental real?". Plain ES modules with no depend
 build step, for browsers (HTTPS or localhost) and Node 20+. No LLM is involved: a model may
 explain a result, but nothing here accepts a verdict from outside.
 
+## Show a verdict on your page
+
+```html
+<script type="module" src="rental-arbiter/embed/rental-verdict.js"></script>
+<rental-verdict src="evidence.json"></rental-verdict>
+```
+
+Copy this package's folder into your site, or run `npm install rental-arbiter`. Prefer your own copy to a CDN on
+pages that hold an AI key, because any script on the page can read it. `example/` is a working page.
+The element also takes an `evidence` property and fires a `verdict` event with the full result.
+
+**Your site must collect the evidence.** The package does not look anything up: it scores what you give it, so
+a verdict is only as good as the registry and photo index behind it. A verdict shown by the landlord's own
+site proves nothing to a tenant, because that site chose the evidence.
+
+## Use it from code
+
 ```js
-import { evaluate, openHold, authorize, recheck, release } from "./rental-arbiter/src/index.js";
+import { evaluate, openHold, authorize, recheck, release } from "rental-arbiter";
 
 const result = await evaluate(evidence);   // score, verdict, factors, bundle
 const at = new Date().toISOString();
@@ -57,5 +74,10 @@ Steps return `{ok, reason, hold, evaluation}` and never modify the hold passed i
 - Pressure rules read English only. Other text counts as not checked.
 - Receipts reveal edits to a copy, but a whole chain can be rebuilt. Keep the last hash elsewhere.
 - Account fingerprints are hashes of short numbers, so they can be guessed. They are not secret.
+
+## Who uses it
+
+The three demo sites of [Is this rental real?](https://github.com/alexwangdev/Is-This-Rental-Real), its home
+project. No one else yet. If you use it, open an issue and we will add you.
 
 Run the tests with `npm test`. Licensed under Apache-2.0.
